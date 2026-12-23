@@ -110,14 +110,14 @@ function text(e: HTMLElement, t: string) {
 }
 
 function button(label: string, icon: string, onClick: () => void, primary = false) {
-  const b = make('button', 'phs-btn')
+  const b = make('button', 'ph-btn')
   b.type = 'button'
   b.innerHTML = icon
   const l = document.createElement('span')
   l.textContent = label
   b.append(l)
   if (primary)
-    b.dataset.primary = ''
+    b.classList.add('is-primary')
   b.addEventListener('click', onClick)
   return { b, l }
 }
@@ -166,7 +166,7 @@ export function createPanel(el: HTMLElement, act: PanelActions): (v: PanelView, 
   const actions = make('div', 'phs-actions')
   const refresh = button('Look again', ICON_REFRESH, act.refresh, true)
   const test = button('Test connection', ICON_TEST, act.test)
-  const open = make('a', 'phs-btn')
+  const open = make('a', 'ph-btn')
   open.target = '_blank'
   open.rel = 'noopener noreferrer'
   open.innerHTML = ICON_OPEN

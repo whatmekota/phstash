@@ -9,6 +9,7 @@ import { sceneToVideo } from './map'
 import { createPanel, railStatus } from './panel'
 import { fields, readConfig, selectionKey } from './settings'
 import { checkVersion, createClient, fetchAllScenes, normaliseServer, resolveSelection, StashError } from './stash'
+import { withKit } from './kit'
 import { CSS } from './style'
 import { createThumbs } from './thumbs'
 import { createPlayTracker, sceneIdOf } from './writeback'
@@ -59,7 +60,7 @@ function selectionOf(c: Config): Selection {
 }
 
 export default async function activate(ctx: PluginContext) {
-  ctx.ui.style(CSS)
+  ctx.ui.style(withKit(CSS))
   let cfg = readConfig(ctx.settings.all())
   let disposed = false
 

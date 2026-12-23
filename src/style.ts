@@ -26,12 +26,7 @@ export const CSS = `
 .phs-note[data-tone=ok] { color: var(--ok, #3ecf8e); }
 .phs-note[data-tone=bad] { color: var(--danger, #e5484d); }
 .phs-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.phs-btn { height: 30px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 99px; background: var(--bg-850); color: var(--text); font: inherit; font-size: 12.5px; text-decoration: none; cursor: pointer; transition: border-color var(--dur-fast, 120ms), background var(--dur-fast, 120ms); }
-.phs-btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--bg-800); }
-.phs-btn:disabled { opacity: .45; cursor: default; }
-.phs-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
-.phs-btn[data-primary] { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast, #fff); }
-.phs-btn[data-primary]:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
-.phs-btn svg { width: 14px; height: 14px; }
+/* Buttons are playhound's own (.ph-btn, src/kit.ts); only the icon's size is said here. */
+.phs .ph-btn svg { width: 14px; height: 14px; }
 .phs-problems { margin: 0; padding: 0 4px; color: var(--text-faint); font-size: 11.5px; }
 `

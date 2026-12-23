@@ -8,6 +8,7 @@ For playhound 2.2.8 and newer, as before.
 - **The panel no longer redraws from scratch.** A button keeps its keyboard focus and hover through a sync.
 - **A progress bar** while it looks at Stash and while pictures load.
 - **A status on the rail button**: connected, looking, offline or not connected, with the panel closed.
+- **Buttons are playhound's own.** They use the app's plugin kit, so they match the app's size, corners and focus ring and follow its theme; on a playhound older than the kit the plugin brings its own copy and looks the same.
 
 ## 0.2.0
 
