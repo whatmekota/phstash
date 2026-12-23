@@ -190,7 +190,7 @@ export async function resolveSelection(c: StashClient, sel: Selection, savedFilt
 
 export interface FetchScenesOptions {
   perPage?: number
-  /** At most this many (playhound takes up to 20,000 from a source). */
+  /** At most this many: what playhound takes from a source (20,000 before playhound 2.5.1, 100,000 from it). */
   max?: number
   onPage?: (got: number, total: number) => void
 }

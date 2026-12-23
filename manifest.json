@@ -1,7 +1,7 @@
 {
   "id": "phstash",
   "name": "Stash",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Your Stash collection in playhound's library: the scenes with a script, streamed from Stash with their funscripts, tags, performers and markers.",
   "icon": "icon.png",
   "author": "whatmekota",

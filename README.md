@@ -49,7 +49,7 @@ The scenes it last saw stay in the library, under **Stash (offline)**, instead o
 - **Multi-axis scripts**: Stash pairs one `.funscript` with each scene, the stroke, and serves only that one. Extra axes next to the video (`.twist.funscript`…) don't reach playhound through Stash.
 - Stash's **rating** and **O counter** aren't shown in playhound, and playhound's stars don't go back to Stash.
 - A saved filter is translated the way Stash's own UI does it. An unusual criterion Stash can't take this way shows its error in the panel.
-- playhound takes up to 20,000 videos from one source.
+- playhound takes up to 100,000 videos from one source (20,000 before playhound 2.5.1).
 
 ## Privacy
 

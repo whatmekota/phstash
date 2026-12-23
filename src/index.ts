@@ -200,6 +200,8 @@ export default async function activate(ctx: PluginContext) {
       const v = await checkVersion(c)
       const sel = await resolveSelection(c, selectionOf(cfg), cfg.savedFilter)
       const got = await fetchAllScenes(c, sel, featuresOf(v), {
+        // What this playhound takes from one source: 100,000 from 2.5.1 (it says so), 20,000 before.
+        max: (ctx.library as { maxProvided?: number }).maxProvided ?? 20_000,
         onPage: (n, of) => {
           progress = { got: n, total: of }
           changed()

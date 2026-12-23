@@ -1,9 +1,10 @@
 # Changelog
 
-## 0.2.1
+## 0.2.2
 
 For playhound 2.2.8 and newer, as before.
 
+- **More than 20,000 scenes.** On playhound 2.5.1 and newer a Stash source can hold up to 100,000 scenes (it was 20,000, so a bigger collection stopped there). On older playhounds the limit stays 20,000.
 - **Colours follow the theme.** The green of "connected" and the text on the main button used names playhound doesn't have, so the button was white on a pale accent in Catppuccin and Dracula.
 - **The panel no longer redraws from scratch.** A button keeps its keyboard focus and hover through a sync.
 - **A progress bar** while it looks at Stash and while pictures load.
