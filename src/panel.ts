@@ -1,4 +1,4 @@
-/** The Stash panel: where things stand, and the buttons. Plain DOM, drawn again on every change. */
+/** The Stash panel: where things stand, and the buttons. Plain DOM, built once and brought up to date on every change. */
 
 export type Phase = 'idle' | 'syncing' | 'online' | 'offline' | 'error'
 
@@ -72,100 +72,169 @@ export function headline(v: PanelView, now: number): { title: string, sub: strin
   }
 }
 
-function button(label: string, icon: string, onClick: () => void, opts: { primary?: boolean, disabled?: boolean } = {}) {
-  const b = document.createElement('button')
-  b.type = 'button'
-  b.className = 'phs-btn'
-  b.innerHTML = icon
-  b.append(label)
-  if (opts.primary)
-    b.dataset.primary = ''
-  b.disabled = !!opts.disabled
-  b.addEventListener('click', onClick)
-  return b
+/** How far along it is, 0 to 1, or null when there's nothing to show a bar for. */
+export function fraction(v: PanelView): number | null {
+  if (v.phase === 'syncing')
+    return v.progress && v.progress.total ? Math.min(1, v.progress.got / v.progress.total) : null
+  if (v.thumbs && v.thumbs.of && v.thumbs.done < v.thumbs.of)
+    return Math.min(1, v.thumbs.done / v.thumbs.of)
+  return null
 }
 
-export function renderPanel(el: HTMLElement, v: PanelView, act: PanelActions, now = Date.now()) {
-  const root = document.createElement('div')
-  root.className = 'phs'
-
-  const status = document.createElement('div')
-  status.className = 'phs-status'
-  status.dataset.state = v.phase
-  status.setAttribute('role', 'status')
-  const dot = document.createElement('span')
-  dot.className = 'phs-dot'
-  const text = document.createElement('div')
-  text.className = 'phs-status-text'
-  const h = headline(v, now)
-  const b = document.createElement('b')
-  b.textContent = h.title
-  const sub = document.createElement('span')
-  sub.textContent = h.sub
-  text.append(b, sub)
-  status.append(dot, text)
-  root.append(status)
-
-  if (v.error) {
-    const err = document.createElement('p')
-    err.className = 'phs-error'
-    err.setAttribute('role', 'alert')
-    const t = document.createElement('b')
-    t.textContent = v.phase === 'offline' ? 'Can\'t reach it' : 'What went wrong'
-    err.append(t, v.error)
-    root.append(err)
+/** The short line on the plugin's rail button (ui.status); null clears it. */
+export function railStatus(v: PanelView): { text: string, tone: 'ok' | 'warn' | 'error' | 'busy', detail?: string } | null {
+  switch (v.phase) {
+    case 'syncing':
+      return { text: 'Looking at Stash', tone: 'busy' }
+    case 'online':
+      return { text: 'Connected', tone: 'ok' }
+    case 'offline':
+      return { text: 'Stash is offline', tone: 'warn', ...(v.error ? { detail: v.error } : {}) }
+    case 'error':
+      return { text: 'Not connected', tone: 'error', ...(v.error ? { detail: v.error } : {}) }
+    default:
+      return null
   }
+}
 
-  const facts = document.createElement('dl')
-  facts.className = 'phs-facts'
-  const fact = (k: string, val: string) => {
+function make<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string): HTMLElementTagNameMap[K] {
+  const e = document.createElement(tag)
+  e.className = cls
+  return e
+}
+
+/** Writes only when the text is another one, so nothing is touched on a tick that changed nothing. */
+function text(e: HTMLElement, t: string) {
+  if (e.textContent !== t)
+    e.textContent = t
+}
+
+function button(label: string, icon: string, onClick: () => void, primary = false) {
+  const b = make('button', 'phs-btn')
+  b.type = 'button'
+  b.innerHTML = icon
+  const l = document.createElement('span')
+  l.textContent = label
+  b.append(l)
+  if (primary)
+    b.dataset.primary = ''
+  b.addEventListener('click', onClick)
+  return { b, l }
+}
+
+/**
+ * Builds the panel once and returns the function that brings it up to date.
+ * The buttons stay the same elements through a sync, so focus and hover hold.
+ */
+export function createPanel(el: HTMLElement, act: PanelActions): (v: PanelView, now?: number) => void {
+  const root = make('div', 'phs')
+
+  const status = make('div', 'phs-status')
+  status.setAttribute('role', 'status')
+  const title = document.createElement('b')
+  const sub = document.createElement('span')
+  const bar = make('div', 'phs-bar')
+  bar.setAttribute('aria-hidden', 'true')
+  const fill = document.createElement('i')
+  bar.append(fill)
+  const words = make('div', 'phs-status-text')
+  words.append(title, sub, bar)
+  status.append(make('span', 'phs-dot'), words)
+
+  const err = make('p', 'phs-error')
+  err.setAttribute('role', 'alert')
+  const errTitle = document.createElement('b')
+  const errText = document.createElement('span')
+  err.append(errTitle, errText)
+
+  const facts = make('dl', 'phs-facts')
+  const fact = (k: string) => {
     const dt = document.createElement('dt')
     dt.textContent = k
     const dd = document.createElement('dd')
-    dd.textContent = val
     facts.append(dt, dd)
+    return { dt, dd }
   }
-  fact('Scenes', v.count === v.total || !v.total ? `${n(v.count)} in the library` : `${n(v.count)} in the library, of ${n(v.total)}`)
-  fact('Which', v.which)
-  fact('Last looked', v.lastOk ? ago(v.lastOk, now) : 'never')
-  fact('Next', v.nextAt ? until(v.nextAt, now) : 'when you ask')
-  if (v.thumbs && v.thumbs.done < v.thumbs.of)
-    fact('Pictures', `${n(v.thumbs.done)} of ${n(v.thumbs.of)}`)
-  root.append(facts)
+  const scenes = fact('Scenes')
+  const which = fact('Which')
+  const last = fact('Last looked')
+  const next = fact('Next')
+  const pictures = fact('Pictures')
 
-  if (v.problems.length) {
-    const p = document.createElement('p')
-    p.className = 'phs-problems'
-    p.textContent = `${n(v.problems.length)} left out by playhound: ${v.problems.slice(0, 2).join('; ')}${v.problems.length > 2 ? '…' : ''}`
-    root.append(p)
-  }
+  const problems = make('p', 'phs-problems')
 
-  const actions = document.createElement('div')
-  actions.className = 'phs-actions'
-  actions.append(
-    button(v.phase === 'syncing' ? 'Looking…' : 'Look again', ICON_REFRESH, act.refresh, { primary: true, disabled: v.phase === 'syncing' }),
-    button(v.test?.busy ? 'Testing…' : 'Test connection', ICON_TEST, act.test, { disabled: !!v.test?.busy }),
-  )
-  if (/^https?:\/\//.test(v.server)) {
-    const a = document.createElement('a')
-    a.className = 'phs-btn'
-    a.href = v.server
-    a.target = '_blank'
-    a.rel = 'noopener noreferrer'
-    a.innerHTML = ICON_OPEN
-    a.append('Open Stash')
-    actions.append(a)
-  }
-  actions.append(button('Settings', ICON_SETTINGS, act.settings))
-  root.append(actions)
+  const actions = make('div', 'phs-actions')
+  const refresh = button('Look again', ICON_REFRESH, act.refresh, true)
+  const test = button('Test connection', ICON_TEST, act.test)
+  const open = make('a', 'phs-btn')
+  open.target = '_blank'
+  open.rel = 'noopener noreferrer'
+  open.innerHTML = ICON_OPEN
+  open.append('Open Stash')
+  actions.append(refresh.b, test.b, open, button('Settings', ICON_SETTINGS, act.settings).b)
 
-  if (v.test && !v.test.busy && v.test.text) {
-    const t = document.createElement('p')
-    t.className = 'phs-note'
-    t.dataset.tone = v.test.ok ? 'ok' : 'bad'
-    t.textContent = v.test.text
-    root.append(t)
-  }
+  const note = make('p', 'phs-note')
 
+  root.append(status, err, facts, problems, actions, note)
   el.replaceChildren(root)
+
+  let lastNote = ''
+  return (v, now = Date.now()) => {
+    if (status.dataset.state !== v.phase)
+      status.dataset.state = v.phase
+    const h = headline(v, now)
+    text(title, h.title)
+    text(sub, h.sub)
+    const f = fraction(v)
+    bar.hidden = f === null
+    if (f !== null) {
+      const t = `scaleX(${f.toFixed(3)})`
+      if (fill.style.transform !== t)
+        fill.style.transform = t
+    }
+
+    err.hidden = !v.error
+    if (v.error) {
+      text(errTitle, v.phase === 'offline' ? 'Can\'t reach it' : 'What went wrong')
+      text(errText, v.error)
+    }
+
+    text(scenes.dd, v.count === v.total || !v.total ? `${n(v.count)} in the library` : `${n(v.count)} in the library, of ${n(v.total)}`)
+    text(which.dd, v.which)
+    text(last.dd, v.lastOk ? ago(v.lastOk, now) : 'never')
+    text(next.dd, v.nextAt ? until(v.nextAt, now) : 'when you ask')
+    const loading = !!v.thumbs && v.thumbs.done < v.thumbs.of
+    pictures.dt.hidden = pictures.dd.hidden = !loading
+    if (loading)
+      text(pictures.dd, `${n(v.thumbs!.done)} of ${n(v.thumbs!.of)}`)
+
+    problems.hidden = !v.problems.length
+    if (v.problems.length)
+      text(problems, `${n(v.problems.length)} left out by playhound: ${v.problems.slice(0, 2).join('; ')}${v.problems.length > 2 ? '…' : ''}`)
+
+    const syncing = v.phase === 'syncing'
+    text(refresh.l, syncing ? 'Looking…' : 'Look again')
+    refresh.b.disabled = syncing
+    const testing = !!v.test?.busy
+    text(test.l, testing ? 'Testing…' : 'Test connection')
+    test.b.disabled = testing
+    const link = /^https?:\/\//.test(v.server) ? v.server : ''
+    open.hidden = !link
+    if (link && open.getAttribute('href') !== link)
+      open.href = link
+
+    const said = v.test && !v.test.busy && v.test.text ? v.test.text : ''
+    note.hidden = !said
+    if (said) {
+      note.dataset.tone = v.test!.ok ? 'ok' : 'bad'
+      text(note, said)
+      // A new answer fades in; the same one on the next tick doesn't.
+      if (said !== lastNote) {
+        note.classList.remove('phs-in')
+        void note.offsetWidth
+        note.classList.add('phs-in')
+      }
+    }
+    lastNote = said
+  }
 }

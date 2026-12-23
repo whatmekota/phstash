@@ -6,7 +6,7 @@ import type { LibrarySourceHandle, PluginContext, ProvidedVideo, SelectOption } 
 import { createTrophies, emptyFeats, readFeats } from './achievements'
 import { ADD_O_MUTATION, ADD_PLAY_MUTATION, COUNT_QUERY, featuresOf, pageFilter, SAVED_FILTERS_QUERY, sceneVariables, SelectionError, TAGS_QUERY, versionText } from './graphql'
 import { sceneToVideo } from './map'
-import { renderPanel } from './panel'
+import { createPanel, railStatus } from './panel'
 import { fields, readConfig, selectionKey } from './settings'
 import { checkVersion, createClient, fetchAllScenes, normaliseServer, resolveSelection, StashError } from './stash'
 import { CSS } from './style'
@@ -375,29 +375,45 @@ export default async function activate(ctx: PluginContext) {
   }
 
   // ─── The panel and the command ───────────────────────────────────────────
+  const view = (): PanelView => ({
+    phase,
+    server: sceneServer || currentServer() || cfg.server,
+    version: version ? versionText(version) : null,
+    count: shownLabel ? scenes.length : 0,
+    total,
+    which: which(),
+    lastOk,
+    nextAt,
+    progress,
+    error,
+    problems,
+    thumbs: cfg.apiKey && scenes.length ? { done: thumbs.map.size, of: scenes.length } : null,
+    test,
+  })
+
+  // The rail button's dot: offline and errors show with the panel closed.
+  let railSaid = ''
+  const rail = () => {
+    const st = railStatus(view())
+    const key = JSON.stringify(st)
+    if (key === railSaid)
+      return
+    railSaid = key
+    ctx.ui.status(st)
+  }
+  listeners.add(rail)
+  rail()
+
   ctx.ui.panel({
     title: 'Stash',
     icon: ICON,
     mount(el) {
-      const draw = () => renderPanel(el, {
-        phase,
-        server: sceneServer || currentServer() || cfg.server,
-        version: version ? versionText(version) : null,
-        count: shownLabel ? scenes.length : 0,
-        total,
-        which: which(),
-        lastOk,
-        nextAt,
-        progress,
-        error,
-        problems,
-        thumbs: cfg.apiKey && scenes.length ? { done: thumbs.map.size, of: scenes.length } : null,
-        test,
-      }, {
+      const update = createPanel(el, {
         refresh: () => void sync(true),
         test: () => void runTest(),
         settings: () => ctx.ui.openSettings(),
       })
+      const draw = () => update(view())
       draw()
       listeners.add(draw)
       // "2 min ago" moves on by itself.

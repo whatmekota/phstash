@@ -11,10 +11,16 @@ export const CSS = `
 .phs-status-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .phs-status-text b { font-size: 13px; font-weight: 600; }
 .phs-status-text span { color: var(--text-muted); font-size: 12px; overflow-wrap: anywhere; }
+.phs [hidden] { display: none !important; }
+.phs-bar { height: 3px; margin-top: 6px; border-radius: 99px; background: var(--bg-700); overflow: hidden; }
+.phs-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transform-origin: left center; transform: scaleX(0); transition: transform var(--dur, 200ms) var(--ease-out, ease-out); }
+.phs-in { animation: phs-in var(--dur, 200ms) var(--ease-out, ease-out); }
+@keyframes phs-in { from { opacity: 0; } }
 .phs-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; padding: 0 4px; }
 .phs-facts dt { color: var(--text-faint); }
 .phs-facts dd { margin: 0; color: var(--text); min-width: 0; overflow-wrap: anywhere; }
 .phs-error { margin: 0; padding: 10px 12px; border-radius: var(--radius-md, 10px); background: color-mix(in srgb, var(--danger, #e5484d) 12%, transparent); color: var(--text); font-size: 12px; }
+.phs-error span { overflow-wrap: anywhere; }
 .phs-error b { display: block; color: var(--danger, #e5484d); font-weight: 600; margin-bottom: 2px; }
 .phs-note { margin: 0; padding: 0 4px; color: var(--text-muted); font-size: 12px; }
 .phs-note[data-tone=ok] { color: var(--ok, #3ecf8e); }
