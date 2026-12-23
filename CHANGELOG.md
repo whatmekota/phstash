@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1
+
+For playhound 2.2.8 and newer, as before.
+
+- **Colours follow the theme.** The green of "connected" and the text on the main button used names playhound doesn't have, so the button was white on a pale accent in Catppuccin and Dracula.
+- **The panel no longer redraws from scratch.** A button keeps its keyboard focus and hover through a sync.
+- **A progress bar** while it looks at Stash and while pictures load.
+- **A status on the rail button**: connected, looking, offline or not connected, with the panel closed.
+
 ## 0.2.0
 
 For playhound 2.2.8 and newer (plugin API 7).
